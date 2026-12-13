@@ -4,13 +4,13 @@
 class CompareChanges < Formula
   desc 'Lib & CLI for GitHub workflow paths filter syntax'
   homepage 'https://anttiharju.dev/compare-changes'
-  version '1.1.2'
+  version '1.1.3'
   license 'MIT'
 
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/anttiharju/compare-changes/releases/download/v#{version}/compare-changes-aarch64-apple-darwin.tar.gz"
-      sha256 '15bf0cf7f4b9acc9e338ed28ff25d41d323bf0d57a5489cff5d4248f965ff1d6'
+      sha256 '8598c48596452f018c72e791d1c0e68a79a75b4549e6d28bf5bb94593a346b6e'
 
       def install
         bin.install 'compare-changes'
@@ -21,7 +21,7 @@ class CompareChanges < Formula
   on_linux do
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
       url "https://github.com/anttiharju/compare-changes/releases/download/v#{version}/compare-changes-aarch64-unknown-linux-musl.tar.gz"
-      sha256 'bed4a34d5f33f8fe57d287b3442db3a83b05455b352d828b19f43fb52f805a73'
+      sha256 '3fd4583b61516a1c3f3f33e4d6dd66fefe2a7f8c99ce8bccdf9f6ece09bff914'
 
       def install
         bin.install 'compare-changes'
@@ -29,7 +29,7 @@ class CompareChanges < Formula
     end
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
       url "https://github.com/anttiharju/compare-changes/releases/download/v#{version}/compare-changes-x86_64-unknown-linux-musl.tar.gz"
-      sha256 'c9baaae6af7110a0d90f133d9babd1e8629405455ded084092c932b0db4bcbfb'
+      sha256 '09ad08d141c2a967c88a108a01a36210a56bebb56eb524e17632cf78029ea425'
 
       def install
         bin.install 'compare-changes'
