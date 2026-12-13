@@ -4,13 +4,13 @@
 class Gitvim < Formula
   desc 'A Vim-style Git editor in Rust for when Vim takes longer to start than it takes to write the commit message.'
   homepage 'anttiharju.dev/gitvim'
-  version '0.1.2'
+  version '0.2.0'
   license 'MIT'
 
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/anttiharju/gitvim/releases/download/v#{version}/gitvim-aarch64-apple-darwin.tar.gz"
-      sha256 'a5802a7eac2d8d13c7ca91c547e80f6135c4c3c2bae5d943e91a0e3fb8489c15'
+      sha256 'b0d2473b5380946f1338df57b2fc262ca460606aaf66a591e277ac243509bd28'
 
       def install
         bin.install 'gitvim'
@@ -21,7 +21,7 @@ class Gitvim < Formula
   on_linux do
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
       url "https://github.com/anttiharju/gitvim/releases/download/v#{version}/gitvim-aarch64-unknown-linux-musl.tar.gz"
-      sha256 '40d646889cb4aa2ba586afe1c7fab2848129a9545c84f2ca6bedb495dc2a254b'
+      sha256 '56a5f715c5ff07307140c3ef0d04c9e4482a236137fc3dc3af3cee869421a524'
 
       def install
         bin.install 'gitvim'
@@ -29,7 +29,7 @@ class Gitvim < Formula
     end
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
       url "https://github.com/anttiharju/gitvim/releases/download/v#{version}/gitvim-x86_64-unknown-linux-musl.tar.gz"
-      sha256 '94cd63dd964f7d3fb071f21f7b1ff3ce3e7cf65171b060b2585eb6a78f630442'
+      sha256 '6f9704532dc29c223f0f87716d72cb88b666cbad3e5b2c4350088e4040f50d3e'
 
       def install
         bin.install 'gitvim'
