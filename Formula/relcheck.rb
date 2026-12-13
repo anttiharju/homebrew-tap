@@ -4,13 +4,13 @@
 class Relcheck < Formula
   desc 'Performant relative link checker'
   homepage 'https://anttiharju.dev/relcheck'
-  version '2.0.4'
+  version '2.0.5'
   license 'MIT'
 
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/anttiharju/relcheck/releases/download/v#{version}/relcheck-aarch64-apple-darwin.tar.gz"
-      sha256 'af9ea7b57cf253735becbeb1a060ef7b1ba30796e07768785b36a69c0272db6a'
+      sha256 '9adaddef4cd1d65ad6872fc666d6b10610b615ad10c3661f007f333f3034e763'
 
       def install
         bin.install 'relcheck'
@@ -21,7 +21,7 @@ class Relcheck < Formula
   on_linux do
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
       url "https://github.com/anttiharju/relcheck/releases/download/v#{version}/relcheck-aarch64-unknown-linux-musl.tar.gz"
-      sha256 'd85ac389744cb20e37eb94f4ca05ef4815135403194eea5608927765a66b1166'
+      sha256 '3e47f4f46f3a7941c8e00dee72a8eca0328d24db0af835cc3483d223e00ce28d'
 
       def install
         bin.install 'relcheck'
@@ -29,7 +29,7 @@ class Relcheck < Formula
     end
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
       url "https://github.com/anttiharju/relcheck/releases/download/v#{version}/relcheck-x86_64-unknown-linux-musl.tar.gz"
-      sha256 '00395c3aef14ee8ae3576fa4107559e6ad0af43b7e58326e54e1499c5b8fe59f'
+      sha256 '4fdfe84539b327197646c17b780a8c8bc15d9c24c678e9900bd43a289d1bfffc'
 
       def install
         bin.install 'relcheck'
