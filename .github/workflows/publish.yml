@@ -1,4 +1,4 @@
-name: Package
+name: Publish
 on:
   workflow_dispatch:
     inputs:
@@ -22,7 +22,7 @@ env:
   version: ${{ inputs.version }}
 
 jobs:
-  update:
+  publish:
     name: ${{ inputs.package }}
     runs-on: ubuntu-latest
     permissions:
@@ -48,7 +48,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .release/render.sh homebrew-tap --output "$GITHUB_WORKSPACE/homebrew-tap/Formula"
-      - name: Publish formula
+      - name: Publish ${{ inputs.package }}
         working-directory: homebrew-tap
         env:
           GIT_AUTHOR_NAME: "anttiharju[bot]"
