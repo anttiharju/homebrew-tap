@@ -1,0 +1,69 @@
+name: Update formula
+run-name: Update ${{ inputs.package }} to ${{ inputs.version }}
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Source repository
+        type: choice
+        options:
+          - gitvim
+        required: true
+      version:
+        description: Release version without the v prefix
+        type: string
+        required: true
+
+concurrency:
+  group: package-updates
+  queue: max
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    container: ghcr.io/anttiharju/gitvim-ci:latest
+    env:
+      package: ${{ inputs.package }}
+      version: ${{ inputs.version }}
+    steps:
+      - name: Validate release
+        shell: bash
+        run: |
+          [[ "$package" == gitvim && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Unsupported package or release version" >&2
+            exit 1
+          }
+      - uses: actions/checkout@v7
+        with:
+          repository: anttiharju/${{ inputs.package }}
+          ref: refs/tags/v${{ inputs.version }}
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: target
+          persist-credentials: true
+      - name: Render formula
+        working-directory: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export GITHUB_REPOSITORY="anttiharju/$package"
+          GITHUB_SHA="$(git rev-parse HEAD)"
+          export GITHUB_SHA
+          .release/render.sh homebrew-tap --output "$GITHUB_WORKSPACE/target/Formula"
+      - name: Publish formula
+        working-directory: target
+        run: |
+          git add "Formula/$package.rb"
+          if git diff --cached --quiet; then
+            echo "Formula is up to date"
+            exit 0
+          fi
+          git -c user.name='anttiharju[bot]' -c user.email='anttiharju[bot]@users.noreply.github.com' \
+            commit -m "$package $version"
+          git push origin HEAD:main
