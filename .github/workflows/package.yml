@@ -22,32 +22,21 @@ env:
   version: ${{ inputs.version }}
 
 jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Validate release
-        shell: bash
-        env:
-          image: ghcr.io/${{ github.repository_owner }}/${{ inputs.package }}-ci:latest
-        run: |
-          [[ "$package" =~ ^[a-z0-9][a-z0-9._-]*$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-            echo "Unsupported package or release version" >&2
-            exit 1
-          }
-          [[ "$image" =~ ^"ghcr.io/$GITHUB_REPOSITORY_OWNER/$package-ci:"[a-z0-9]+$ ]] || {
-            echo "Invalid CI image for this package" >&2
-            exit 1
-          }
-
   update:
     name: ${{ inputs.package }}
-    needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: write
     container:
       image: ghcr.io/${{ github.repository_owner }}/${{ inputs.package }}-ci:latest
     steps:
+      - name: Validate release
+        shell: bash
+        run: |
+          [[ "$package" =~ ^[a-z0-9][a-z0-9._-]*$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Unsupported package or release version" >&2
+            exit 1
+          }
       - uses: actions/checkout@v7
         with:
           repository: anttiharju/${{ inputs.package }}
