@@ -27,12 +27,21 @@ jobs:
     container:
       image: ghcr.io/${{ github.repository_owner }}/${{ inputs.repository }}-ci:latest
     steps:
+      - name: Create read token
+        id: read
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.ANTTIHARJU_BOT_ID }}
+          private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
+          repositories: ${{ inputs.repository }}
+          permission-contents: read
       - name: Checkout ${{ inputs.repository }}
         uses: actions/checkout@v7
         with:
           repository: anttiharju/${{ inputs.repository }}
           ref: refs/tags/v${{ inputs.version }}
           path: formula
+          token: ${{ steps.read.outputs.token }}
           persist-credentials: false
       - name: Checkout homebrew-tap
         uses: actions/checkout@v7
@@ -43,7 +52,7 @@ jobs:
       - name: Render formula
         working-directory: formula
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.read.outputs.token }}
         run: .release/render.sh homebrew-tap --output ../homebrew-tap/Formula
       - name: Publish ${{ inputs.repository }}
         working-directory: homebrew-tap
