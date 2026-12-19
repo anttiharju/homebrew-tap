@@ -2,8 +2,8 @@ name: Publish
 on:
   workflow_dispatch:
     inputs:
-      formula:
-        description: Formula name
+      repository:
+        description: Source repository
         type: string
         required: true
       version:
@@ -18,22 +18,23 @@ concurrency:
 permissions: {}
 
 env:
-  formula: ${{ inputs.formula }}
+  formula: ${{ inputs.repository }}
   version: ${{ inputs.version }}
 
 jobs:
   publish:
-    name: ${{ inputs.formula }}
+    name: ${{ inputs.repository }}
     runs-on: ubuntu-latest
+    environment: publish
     permissions:
       contents: write
     container:
-      image: ghcr.io/${{ github.repository_owner }}/${{ inputs.formula }}-ci:latest
+      image: ghcr.io/${{ github.repository_owner }}/${{ inputs.repository }}-ci:latest
     steps:
-      - name: Checkout ${{ inputs.formula }}
+      - name: Checkout ${{ inputs.repository }}
         uses: actions/checkout@v7
         with:
-          repository: anttiharju/${{ inputs.formula }}
+          repository: anttiharju/${{ inputs.repository }}
           ref: refs/tags/v${{ inputs.version }}
           path: formula
           persist-credentials: false
@@ -48,7 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .release/render.sh homebrew-tap --output "$GITHUB_WORKSPACE/homebrew-tap/Formula"
-      - name: Publish ${{ inputs.formula }}
+      - name: Publish ${{ inputs.repository }}
         working-directory: homebrew-tap
         env:
           GIT_AUTHOR_NAME: "anttiharju[bot]"
