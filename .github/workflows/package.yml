@@ -45,7 +45,10 @@ jobs:
         working-directory: source
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .release/render.sh homebrew-tap --output "$GITHUB_WORKSPACE/target/Formula"
+        # Older renderers use Git only when the receiver metadata is absent.
+        run: >-
+          env -u GITHUB_REPOSITORY -u GITHUB_SHA
+          .release/render.sh homebrew-tap --output "$GITHUB_WORKSPACE/target/Formula"
       - name: Publish formula
         working-directory: target
         run: |
