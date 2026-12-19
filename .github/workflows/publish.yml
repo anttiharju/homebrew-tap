@@ -2,8 +2,8 @@ name: Publish
 on:
   workflow_dispatch:
     inputs:
-      package:
-        description: Source repository
+      formula:
+        description: Formula name
         type: string
         required: true
       version:
@@ -12,30 +12,30 @@ on:
         required: true
 
 concurrency:
-  group: package
+  group: formula
   queue: max
 
 permissions: {}
 
 env:
-  package: ${{ inputs.package }}
+  formula: ${{ inputs.formula }}
   version: ${{ inputs.version }}
 
 jobs:
   publish:
-    name: ${{ inputs.package }}
+    name: ${{ inputs.formula }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     container:
-      image: ghcr.io/${{ github.repository_owner }}/${{ inputs.package }}-ci:latest
+      image: ghcr.io/${{ github.repository_owner }}/${{ inputs.formula }}-ci:latest
     steps:
-      - name: Checkout ${{ inputs.package }}
+      - name: Checkout ${{ inputs.formula }}
         uses: actions/checkout@v7
         with:
-          repository: anttiharju/${{ inputs.package }}
+          repository: anttiharju/${{ inputs.formula }}
           ref: refs/tags/v${{ inputs.version }}
-          path: package
+          path: formula
           persist-credentials: false
       - name: Checkout homebrew-tap
         uses: actions/checkout@v7
@@ -44,11 +44,11 @@ jobs:
           path: homebrew-tap
           persist-credentials: true
       - name: Render formula
-        working-directory: package
+        working-directory: formula
         env:
           GH_TOKEN: ${{ github.token }}
         run: .release/render.sh homebrew-tap --output "$GITHUB_WORKSPACE/homebrew-tap/Formula"
-      - name: Publish ${{ inputs.package }}
+      - name: Publish ${{ inputs.formula }}
         working-directory: homebrew-tap
         env:
           GIT_AUTHOR_NAME: "anttiharju[bot]"
@@ -56,10 +56,10 @@ jobs:
           GIT_COMMITTER_NAME: "anttiharju[bot]"
           GIT_COMMITTER_EMAIL: "anttiharju[bot]@users.noreply.github.com"
         run: |
-          git add "Formula/$package.rb"
+          git add "Formula/$formula.rb"
           if git diff --cached --quiet; then
             echo "Formula is up to date"
             exit 0
           fi
-          git commit -m "$package $version"
+          git commit -m "$formula $version"
           git push
