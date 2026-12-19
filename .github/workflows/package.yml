@@ -1,5 +1,4 @@
-name: Update formula
-run-name: Update ${{ inputs.package }} to ${{ inputs.version }}
+name: Package
 on:
   workflow_dispatch:
     inputs:
@@ -9,10 +8,6 @@ on:
         required: true
       version:
         description: Release version without the v prefix
-        type: string
-        required: true
-      container:
-        description: CI image from the release plan
         type: string
         required: true
 
@@ -33,7 +28,7 @@ jobs:
       - name: Validate release
         shell: bash
         env:
-          image: ${{ inputs.container }}
+          image: ghcr.io/${{ github.repository_owner }}/${{ inputs.package }}-ci:latest
         run: |
           [[ "$package" =~ ^[a-z0-9][a-z0-9._-]*$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             echo "Unsupported package or release version" >&2
@@ -45,12 +40,13 @@ jobs:
           }
 
   update:
+    name: ${{ inputs.package }}
     needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: write
     container:
-      image: ${{ inputs.container }}
+      image: ghcr.io/${{ github.repository_owner }}/${{ inputs.package }}-ci:latest
     steps:
       - uses: actions/checkout@v7
         with:
