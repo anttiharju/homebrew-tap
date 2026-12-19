@@ -5,9 +5,7 @@ on:
     inputs:
       package:
         description: Source repository
-        type: choice
-        options:
-          - gitvim
+        type: string
         required: true
       version:
         description: Release version without the v prefix
@@ -37,7 +35,7 @@ jobs:
         env:
           image: ${{ inputs.container }}
         run: |
-          [[ "$package" == gitvim && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+          [[ "$package" =~ ^[a-z0-9][a-z0-9._-]*$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             echo "Unsupported package or release version" >&2
             exit 1
           }
