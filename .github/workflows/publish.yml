@@ -48,7 +48,7 @@ jobs:
         working-directory: formula
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .release/render.sh homebrew-tap --output "$GITHUB_WORKSPACE/homebrew-tap/Formula"
+        run: .release/render.sh homebrew-tap --output ../homebrew-tap/Formula
       - name: Publish ${{ inputs.repository }}
         working-directory: homebrew-tap
         env:
