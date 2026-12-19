@@ -1,0 +1,73 @@
+name: Publish
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Source repository
+        type: string
+        required: true
+      version:
+        description: Release version without the v prefix
+        type: string
+        required: true
+
+concurrency:
+  group: publish
+  queue: max
+
+permissions: {}
+
+jobs:
+  publish:
+    name: ${{ inputs.repository }}
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      contents: write
+    container:
+      image: ghcr.io/${{ github.repository_owner }}/${{ inputs.repository }}-ci:latest
+    steps:
+      - name: Create read token
+        id: read
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.ANTTIHARJU_BOT_ID }}
+          private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
+          repositories: ${{ inputs.repository }}
+          permission-contents: read
+      - name: Checkout ${{ inputs.repository }}
+        uses: actions/checkout@v7
+        with:
+          repository: anttiharju/${{ inputs.repository }}
+          ref: refs/tags/v${{ inputs.version }}
+          path: formula
+          token: ${{ steps.read.outputs.token }}
+          persist-credentials: false
+      - name: Checkout homebrew-tap
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: homebrew-tap
+          persist-credentials: true
+      - name: Render formula
+        working-directory: formula
+        env:
+          GH_TOKEN: ${{ steps.read.outputs.token }}
+        run: .release/render.sh homebrew-tap --output ../homebrew-tap/Formula
+      - name: Publish ${{ inputs.repository }}
+        working-directory: homebrew-tap
+        env:
+          GIT_AUTHOR_NAME: "anttiharju[bot]"
+          GIT_AUTHOR_EMAIL: "anttiharju[bot]@users.noreply.github.com"
+          GIT_COMMITTER_NAME: "anttiharju[bot]"
+          GIT_COMMITTER_EMAIL: "anttiharju[bot]@users.noreply.github.com"
+          formula: ${{ inputs.repository }}
+          version: ${{ inputs.version }}
+        run: |
+          git add "Formula/$formula.rb"
+          if git diff --cached --quiet; then
+            echo "Formula is up to date"
+            exit 0
+          fi
+          git commit -m "$formula $version"
+          git push
